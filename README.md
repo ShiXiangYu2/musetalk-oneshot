@@ -2,6 +2,8 @@
 
 给一段真人出镜的视频 + 一段配音，自动把嘴型改成和配音对齐，其余（脸、表情、动作、背景）全部保留原片。
 
+> **只要出片、不想折腾环境** → 直接下 [一键包 v1.0.0](https://github.com/ShiXiangYu2/musetalk-oneshot/releases/latest)（7.7GB 分卷，解压即用，见[方式一](#方式一一键包给不装环境的人)）。
+
 面向**不懂技术的使用者**：双击两个 bat 文件就能出片。也面向**想把这条链路调明白的人**：下面记录了每一个参数是为什么这么定的。
 
 基于 [MuseTalk v1.5](https://github.com/TMElyralab/MuseTalk)，针对 6GB 显存消费级显卡（GTX 1660 SUPER 实测）做了完整重写与优化。
@@ -55,7 +57,9 @@ AMD 显卡、Intel 核显、macOS 跑不了。
 
 三步：自检 → 丢素材 → 双击生成。
 
-一键包体积约 12GB，需要移动硬盘或网盘传输。本仓库不包含模型和运行时（见下方 `SETUP.md`）。
+**下载**：[Releases · v1.0.0](https://github.com/ShiXiangYu2/musetalk-oneshot/releases/latest) —— 5 个 `digital-human-tool.7z.00X` 是同一个包切成的 5 段，全部下完放同一文件夹，解压 `.001` 那一个（Win 自带解压不支持分卷，装 7-Zip）。解压后 12GB。
+
+本仓库源码不含模型和运行时（见下方 `SETUP.md`）。
 
 ### 方式二：命令行调用（自动化 / Agent）
 
