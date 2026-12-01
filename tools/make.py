@@ -64,7 +64,8 @@ def die(msg, hint=None):
         say(hint)
     say("=" * 60)
     say()
-    say("RESULT_ERROR=" + msg.replace("\n", " "))
+    if BATCH:
+        say("RESULT_ERROR=" + msg.replace("\n", " "))
     if not BATCH:
         try:
             input("按回车键关闭...")
