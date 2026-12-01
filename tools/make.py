@@ -30,6 +30,26 @@ AUDIO_EXT = (".wav", ".mp3", ".m4a", ".aac", ".flac")
 # 实测 6GB 显卡上 0.45 秒/帧（含融合），留一点余量
 SEC_PER_FRAME = 0.5
 
+# ---- 非交互模式 ----------------------------------------------------------
+# 双击 bat 时走原来的问答流程；被 WorkBuddy / 命令行调用时用参数传入，
+# 全程不问任何问题，否则自动化会被 input() 卡死。
+_ARGV = sys.argv[1:]
+
+
+def _opt(name):
+    for i, a in enumerate(_ARGV):
+        if a == name and i + 1 < len(_ARGV):
+            return _ARGV[i + 1]
+        if a.startswith(name + "="):
+            return a.split("=", 1)[1]
+    return None
+
+
+ARG_VIDEO = _opt("--video")
+ARG_AUDIO = _opt("--audio")
+ARG_OUT = _opt("--out")
+BATCH = ("--batch" in _ARGV) or bool(ARG_VIDEO) or bool(ARG_AUDIO)
+
 
 def say(msg=""):
     print(msg, flush=True)
@@ -44,10 +64,12 @@ def die(msg, hint=None):
         say(hint)
     say("=" * 60)
     say()
-    try:
-        input("按回车键关闭...")
-    except Exception:
-        pass
+    say("RESULT_ERROR=" + msg.replace("\n", " "))
+    if not BATCH:
+        try:
+            input("按回车键关闭...")
+        except Exception:
+            pass
     sys.exit(1)
 
 
@@ -221,18 +243,28 @@ def main():
     if not os.path.isdir(OUT_DIR):
         os.makedirs(OUT_DIR, exist_ok=True)
 
-    vids, auds = find_media()
-    if not vids:
-        die("「素材放置」文件夹里没有视频",
-            f"把真人出镜的视频（mp4/mov）放进：\n{SRC_DIR}\n"
-            "音视频都放好后再双击本程序。")
-    if not auds:
-        die("「素材放置」文件夹里没有配音",
-            f"把配音音频（wav/mp3/m4a）放进：\n{SRC_DIR}\n"
-            "可以是录音，也可以是 AI 合成的配音。")
-
-    video = pick(vids, "视频")
-    audio = pick(auds, "配音")
+    if ARG_VIDEO:
+        video = os.path.abspath(ARG_VIDEO)
+        if not os.path.exists(video):
+            die("找不到指定的视频文件：" + ARG_VIDEO,
+                "确认路径写对了，或者把视频拖进「素材放置」文件夹后双击 bat。")
+        if not ARG_AUDIO:
+            die("没有指定配音文件", "同时用 --audio 指定配音（wav/mp3/m4a）。")
+        audio = os.path.abspath(ARG_AUDIO)
+        if not os.path.exists(audio):
+            die("找不到指定的配音文件：" + ARG_AUDIO, "确认路径写对了。")
+    else:
+        vids, auds = find_media()
+        if not vids:
+            die("「素材放置」文件夹里没有视频",
+                f"把真人出镜的视频（mp4/mov）放进：\n{SRC_DIR}\n"
+                "音视频都放好后再双击本程序。")
+        if not auds:
+            die("「素材放置」文件夹里没有配音",
+                f"把配音音频（wav/mp3/m4a）放进：\n{SRC_DIR}\n"
+                "可以是录音，也可以是 AI 合成的配音。")
+        video = pick(vids, "视频")
+        audio = pick(auds, "配音")
     say()
     say(f"视频：{os.path.basename(video)}")
     say(f"配音：{os.path.basename(audio)}")
@@ -317,7 +349,15 @@ def main():
         die("没有生成出视频文件", "把整个过程截图发给技术同学看一下。")
 
     stamp = time.strftime("%Y%m%d_%H%M%S")
-    final = os.path.join(OUT_DIR, "口播_%s.mp4" % stamp)
+    if ARG_OUT:
+        final = ARG_OUT
+        if final.lower().endswith(".mp4"):
+            os.makedirs(os.path.dirname(os.path.abspath(final)), exist_ok=True)
+        else:
+            os.makedirs(final, exist_ok=True)
+            final = os.path.join(final, "口播_%s.mp4" % stamp)
+    else:
+        final = os.path.join(OUT_DIR, "口播_%s.mp4" % stamp)
     shutil.copy2(made[0], final)
     shutil.rmtree(job, ignore_errors=True)
 
@@ -327,12 +367,14 @@ def main():
     say("  成片在：%s" % final)
     say("=" * 60)
     say()
-    try:
-        if os.name == "nt":
-            os.startfile(OUT_DIR)
-    except Exception:
-        pass
-    input("按回车键关闭...")
+    say("RESULT_MP4=" + final)
+    if not BATCH:
+        try:
+            if os.name == "nt":
+                os.startfile(OUT_DIR)
+        except Exception:
+            pass
+        input("按回车键关闭...")
 
 
 if __name__ == "__main__":

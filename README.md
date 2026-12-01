@@ -57,7 +57,26 @@ AMD 显卡、Intel 核显、macOS 跑不了。
 
 一键包体积约 12GB，需要移动硬盘或网盘传输。本仓库不包含模型和运行时（见下方 `SETUP.md`）。
 
-### 方式二：手动跑（开发用）
+### 方式二：命令行调用（自动化 / Agent）
+
+`make.py` 传了 `--video` 就进入非交互模式，全程不弹提问：
+
+```bash
+runtime\python\python.exe tools\make.py ^
+  --video "D:\素材\我.mp4" ^
+  --audio "D:\素材\配音.mp3" ^
+  --out   "D:\输出\口播.mp4"
+```
+
+成功时 stdout 末行是 `RESULT_MP4=<路径>`，失败是 `RESULT_ERROR=<原因>` 且退出码 1。
+`--out` 也可以给一个目录，自动命名成 `口播_时间戳.mp4`。
+
+### 方式三：装成 WorkBuddy skill
+
+`skills/digital-human-narration/` 是给 WorkBuddy 用的技能包，放到 `~/.workbuddy/skills/` 下即可。
+装完直接说「把这段配音做成我的口播视频」，它会自己定位工具包、校验素材、出片。
+
+### 方式四：手动跑引擎（开发用）
 
 ```bash
 git clone <this-repo>
@@ -141,6 +160,7 @@ tools/eval_regions.py       分区清晰度评估（量化对比任意两版）
 docs/OPTIMIZATION.md        每处改动的推导与实测数据
 docs/SETUP.md               手动搭建环境
 windows/                    两个 bat + 小白说明书
+skills/digital-human-narration/SKILL.md   WorkBuddy 技能包
 ```
 
 ---
