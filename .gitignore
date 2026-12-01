@@ -1,0 +1,36 @@
+# 模型权重（见 docs/SETUP.md 自行下载）
+models/
+*.pth
+*.bin
+*.safetensors
+*.ckpt
+*.onnx
+
+# 便携运行时
+runtime/
+.venv/
+venv/
+
+# 二进制工具
+tools/ffmpeg.exe
+tools/ffprobe.exe
+
+# 素材与产物
+素材放置/
+输出视频/
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.pkl
+
+# 中间文件
+work/
+results/
+out/
+__pycache__/
+*.pyc
+
+# 系统
+Thumbs.db
+.DS_Store
